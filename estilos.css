@@ -1,6 +1,4 @@
-/* 
-   IMPORTACIÓN DE MÓDULOS
-    */
+
 @import url('css/botones.css');
 @import url('css/tarjetas.css');
 
@@ -63,7 +61,7 @@ body {
 }
 
 /* 
-   LAYOUT GLOBAL (FLEXBOX MACRO)
+   LAYOUT GLOBAL 
     */
 .app-layout {
     display: flex;
@@ -128,21 +126,19 @@ body {
 }
 
 .catalog__title {
-    width: 100%; /* Fuerza al título a ocupar su propia línea */
+    width: 100%; 
     font-size: 24px; 
     margin-bottom: var(--espacio-sm);
     text-align: left;
 }
 
-/* 
-   ASIDE (SIDEBAR)
-    */
+
 .sidebar {
     background-color: var(--color-terciario);
-    width: 100%; /* <--- CAMBIO AQUÍ: Ocupa todo el ancho */
+    width: 100%; 
     padding: var(--espacio-md);
-    border-left: none; /* Quitamos el borde izquierdo */
-    border-top: 2px solid var(--color-borde); /* Borde arriba para separarlo del main */
+    border-left: none; 
+    border-top: 2px solid var(--color-borde); 
     
     display: flex;
     flex-direction: column;
