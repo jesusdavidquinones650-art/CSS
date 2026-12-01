@@ -115,6 +115,29 @@ El objetivo de esta fase fue dar el salto a un diseño elástico y profesional u
    * **Custom Properties** (variables) mantuvieron los colores y espacios unificados y fáciles de cambiar.
    * **Flexbox** resolvió el problema del tamaño variable: al aplicar `display: flex; flex-direction: column` a la tarjeta y `flex-grow: 1` a su cuerpo de texto (`.card__body`), logramos que, sin importar si el título o la descripción son cortos o largos, el texto siempre ocupe el espacio disponible y empuje el botón de "Comprar" hacia el borde inferior. Así, todas las tarjetas mantienen la misma altura y los botones quedan perfectamente alineados en fila.
 
+---
+
+## Subactividad 7: Construir la macro-arquitectura bidimensional (Grid CSS)
+
+El objetivo de esta fase fue migrar el esqueleto global de la aplicación y la vitrina de productos de Flexbox a **CSS Grid**, aprovechando el diseño bidimensional (filas y columnas simultáneas) para lograr una arquitectura más sólida, semántica y responsiva.
+
+### Acciones realizadas:
+*   **Macro-arquitectura con `grid-template-areas`:** Se eliminó el contenedor intermedio `.main-wrapper` en `index.html` para que `.header`, `.main-content`, `.sidebar` y `.footer` sean hijos directos de `.app-layout`. En `estilos.css` se cambió `.app-layout` a `display: grid;` con `grid-template-columns: 250px 1fr;`, `grid-template-rows: auto 1fr auto;`, `gap: var(--espacio-lg);` y el mapa visual `"header header" "sidebar contenido" "footer footer"`.
+*   **Vinculación de áreas:** Se asignó `grid-area` a `.header` (`header`), `.sidebar` (`sidebar`), `.main-content` (`contenido`) y `.footer` (`footer`). En pantallas de hasta `768px`, las áreas se reordenan en una sola columna (`1fr`) apilando cabecera, contenido, filtros y pie de página.
+*   **Vitrina responsiva (`.catalog`):** Se reemplazó Flexbox por `display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); grid-auto-flow: dense; gap: var(--espacio-lg);`, haciendo que `.catalog__title` ocupe todo el ancho con `grid-column: 1 / -1;`.
+*   **Tarjetas y simetría asimétrica (`css/tarjetas.css`):** Se eliminaron las restricciones fijas de Flexbox en `.card` (`flex: 1`, `min-width`, `max-width`) para que cada tarjeta se adapte a la pista del Grid, manteniendo Flexbox únicamente en el interior (`.card`, `.card__price-wrapper`, `.header`, `.sidebar`, `.footer`). Además, `.card--destacada` ocupa dos columnas (`grid-column: span 2;`) en pantallas amplias (`@media (min-width: 900px)`).
+
+### Hallazgos: Grid CSS Avanzado
+
+1.  **¿Por qué usar `grid-template-areas` hace que el código sea más legible para un humano?**
+    Porque funciona como un plano visual en texto plano dentro del propio CSS: al escribir `"header header"`, `"sidebar contenido"` y `"footer footer"`, cualquier desarrollador puede ver de inmediato la forma exacta de la página sin tener que descifrar números de líneas, órdenes de Flexbox ni contenedores envolventes (`wrappers`) extra en el HTML. Además, facilita reorganizar por completo la interfaz en distintos tamaños de pantalla cambiando solo unas líneas del mapa.
+
+2.  **¿Qué magia matemática ocurre cuando combinas `auto-fit` con `minmax()` en una galería?**
+    Al declarar `repeat(auto-fit, minmax(280px, 1fr))`, el navegador calcula dinámicamente cuántas columnas de al menos `280px` caben en el ancho disponible (descontando los `gap`). Si caben tres columnas y sobra espacio horizontal, `1fr` reparte ese espacio sobrante en partes iguales entre las columnas visibles; cuando el ancho disminuye y ya no caben tres columnas de `280px`, el navegador reduce automáticamente a dos o a una columna y estira cada tarjeta hasta ocupar el `100%` disponible (`1fr`). Con `auto-fit`, si quedan pistas vacías sin tarjetas, estas colapsan a `0` para que las tarjetas existentes aprovechen todo el ancho.
+
+3.  **¿Cuál es la regla de oro moderna para decidir cuándo usar Grid y cuándo usar Flexbox?**
+    **Grid para la macro-estructura bidimensional y Flexbox para los micro-componentes unidimensionales.** Cuando necesitamos organizar filas y columnas al mismo tiempo (como el esqueleto global de la página o una cuadrícula de productos), usamos **CSS Grid**. Cuando necesitamos alinear o distribuir elementos en un solo eje —una fila o una columna— dentro de un componente (como los enlaces del `header`, los ítems del `footer` o empujar el botón de compra al fondo dentro de una `.card`), usamos **Flexbox**.
+
 ## Comandos de Git Utilizados
 
 Para respaldar el avance técnico de ambas subactividades, se ejecutaron los siguientes comandos en la terminal:
@@ -158,3 +181,10 @@ git checkout -b feature/arquitectura-flexbox
 git add .
 git commit -m "feat(layout): implementar arquitectura total flexbox en todas las vistas y componentes del proyecto"
 git push origin feature/arquitectura-flexbox
+
+# Subactividad 7 (Grid CSS)
+git checkout -b feature/arquitectura-grid
+git add .
+git commit -m "refactor(layout): implementar grid areas en layout global y grid auto-fit en el catalogo"
+git push origin feature/arquitectura-grid
+```

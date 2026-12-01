@@ -61,23 +61,25 @@ body {
 }
 
 /* 
-   LAYOUT GLOBAL 
+   LAYOUT GLOBAL (Macro-arquitectura con CSS Grid Areas)
     */
 .app-layout {
-    display: flex;
-    flex-direction: column; /* Apila header, main-wrapper y footer */
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+        "header header"
+        "sidebar contenido"
+        "footer footer";
+    gap: var(--espacio-lg);
     min-height: 100vh; /* Ocupa el 100% del alto de la pantalla */
 }
 
-.main-wrapper {
-    display: flex;
-    flex-direction: column; /* <--- CAMBIO AQUÍ: Ahora se apilan verticalmente */
-    flex: 1; 
-}
 /* 
    HEADER
     */
 .header {
+    grid-area: header;
     background-color: var(--color-fondo);
     background-image: 
         linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), 
@@ -86,14 +88,17 @@ body {
     background-position: center;
     padding: var(--espacio-xl);
     
-    /* Flexbox para el header */
+    /* Flexbox exclusivo para alinear componentes internos del header */
     display: flex;
-    justify-content: space-between; /* Separa logo/nav a los extremos */
-    align-items: center; /* Centra verticalmente */
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--espacio-md);
 }
 
 .header__list {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--espacio-md); /* Separación uniforme entre enlaces */
     list-style: none;
     padding: 0;
@@ -107,39 +112,38 @@ body {
 }
 
 /* 
-   MAIN Y CATÁLOGO
+   MAIN Y CATÁLOGO (Vitrina con Grid Responsive auto-fit + minmax)
     */
 .main-content {
+    grid-area: contenido;
+    min-width: 0; /* Evita desbordamiento en pistas 1fr */
     background-color: var(--color-secundario);
-    flex: 1; /* Ocupa todo el ancho restante */
     padding: var(--espacio-md);
 }
 
 .catalog {
-    display: flex;
-    flex-wrap: wrap; 
-    justify-content: center; 
-    gap: var(--espacio-md);
-    
-    /* Esta línea hace que el contenedor estire a las tarjetas */
-    align-items: stretch; 
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-auto-flow: dense;
+    gap: var(--espacio-lg);
+    align-items: stretch;
 }
 
 .catalog__title {
-    width: 100%; 
+    grid-column: 1 / -1;
     font-size: 24px; 
-    margin-bottom: var(--espacio-sm);
+    margin: 0 0 var(--espacio-sm) 0;
     text-align: left;
 }
 
 
 .sidebar {
+    grid-area: sidebar;
     background-color: var(--color-terciario);
-    width: 100%; 
     padding: var(--espacio-md);
-    border-left: none; 
-    border-top: 2px solid var(--color-borde); 
+    border-right: 2px solid var(--color-borde);
     
+    /* Flexbox interno para alinear elementos de navegación lateral */
     display: flex;
     flex-direction: column;
     gap: var(--espacio-lg);
@@ -184,18 +188,22 @@ body {
    FOOTER
     */
 .footer {
+    grid-area: footer;
     background-color: var(--color-fondo);
     color: var(--color-texto-inverso);
     padding: var(--espacio-md);
     
-    /* Flexbox para el footer */
+    /* Flexbox interno para el footer */
     display: flex;
-    justify-content: space-around; /* Reparte los elementos equitativamente */
-    align-items: center; /* Centra verticalmente */
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--espacio-sm);
 }
 
 .footer__list {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--espacio-md);
     list-style: none;
     padding: 0;
@@ -207,12 +215,22 @@ body {
     text-decoration: underline;
 }
 
-.catalog {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--espacio-md);
-    
-    /* Esto obliga a los hijos a estirarse al alto máximo de la línea */
-    align-items: stretch; 
+/* 
+   RESPONSIVE DESIGN (Reorganización de Grid Areas en pantallas pequeñas)
+    */
+@media (max-width: 768px) {
+    .app-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto auto;
+        grid-template-areas:
+            "header"
+            "contenido"
+            "sidebar"
+            "footer";
+    }
+
+    .sidebar {
+        border-right: none;
+        border-top: 2px solid var(--color-borde);
+    }
 }

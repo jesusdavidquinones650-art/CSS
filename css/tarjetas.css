@@ -7,17 +7,11 @@
     padding: var(--espacio-md);
     border-radius: var(--radio-sm);
     
-    /* Estas son las propiedades que hacen el stretch */
+    /* Flexbox interno de tarjeta (simbiosis: Grid para estructura, Flexbox para contenido) */
     display: flex;
     flex-direction: column;
-    flex: 1; 
-    height: 100%; 
-    align-self: stretch;
-    
-    /* Tamaño para que quepan bien */
+    height: 100%;
     width: 100%;
-    min-width: 200px; 
-    max-width: 260px; 
     
     position: relative;
     transition: background-color 0.3s;
@@ -98,4 +92,11 @@
 /* Modificador: Tarjeta Destacada */
 .card--destacada { 
     border: 2px solid var(--color-btn-destacado-fondo); 
+}
+
+/* Componente asimétrico en vitrina: ocupa 2 columnas cuando hay espacio multi-columna */
+@media (min-width: 900px) {
+    .card--destacada {
+        grid-column: span 2;
+    }
 }
