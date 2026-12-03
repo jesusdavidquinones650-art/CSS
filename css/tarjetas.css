@@ -43,7 +43,8 @@
 
 .card__title { 
     font-size: 1.3em; 
-    margin-top: 0; 
+    margin-top: 0;
+    padding-right: 65px; /* Evita que el título toque la etiqueta "¡Oferta!" */
 }
 
 .card__desc { 
@@ -54,8 +55,8 @@
 /* Contenedor de precios (Flexbox interno) */
 .card__price-wrapper {
     display: flex;
-    justify-content: space-between; /* Separa el precio nuevo del viejo */
-    align-items: baseline; /* Alinea los textos por su base inferior */
+    justify-content: space-between;
+    align-items: baseline;
     margin-bottom: var(--espacio-md);
 }
 
@@ -70,7 +71,6 @@
     color: #888;
     font-size: 0.9em;
     margin: 0;
-        /* NUEVO: Usamos align-self para mandar este texto específico al fondo de la caja */
     align-self: flex-end;
 }
 
@@ -89,14 +89,7 @@
     margin-top: var(--espacio-sm);
 }
 
-/* Modificador: Tarjeta Destacada */
+/* Modificador: Tarjeta Destacada (mantiene el mismo tamaño que las demás) */
 .card--destacada { 
     border: 2px solid var(--color-btn-destacado-fondo); 
-}
-
-/* Componente asimétrico en vitrina: ocupa 2 columnas cuando hay espacio multi-columna */
-@media (min-width: 900px) {
-    .card--destacada {
-        grid-column: span 2;
-    }
 }
