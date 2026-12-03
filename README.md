@@ -138,6 +138,31 @@ El objetivo de esta fase fue migrar el esqueleto global de la aplicación y la v
 3.  **¿Cuál es la regla de oro moderna para decidir cuándo usar Grid y cuándo usar Flexbox?**
     **Grid para la macro-estructura bidimensional y Flexbox para los micro-componentes unidimensionales.** Cuando necesitamos organizar filas y columnas al mismo tiempo (como el esqueleto global de la página o una cuadrícula de productos), usamos **CSS Grid**. Cuando necesitamos alinear o distribuir elementos en un solo eje —una fila o una columna— dentro de un componente (como los enlaces del `header`, los ítems del `footer` o empujar el botón de compra al fondo dentro de una `.card`), usamos **Flexbox**.
 
+    ---
+
+## Subactividad 8: Programar la adaptabilidad multiplataforma (Diseño Responsivo y Mobile First)
+
+El objetivo de esta fase fue invertir la lógica tradicional de maquetación para adoptar el paradigma **Mobile First**, construyendo el diseño base pensado estrictamente para pantallas pequeñas (una sola columna) y utilizando **Media Queries** con `min-width` para expandir la arquitectura hacia tabletas y monitores sin degradar el rendimiento en dispositivos móviles.
+
+### Acciones realizadas:
+-   **Control nativo del Viewport (`index.html`):** Se verificó y depuró la etiqueta `<meta name="viewport" content="width=device-width, initial-scale=1.0">` dentro del `<head>`, obligando a los navegadores móviles a respetar las dimensiones físicas reales del dispositivo en lugar de simular una pantalla de escritorio alejada.
+-   **Arquitectura base Mobile First (`.app-layout`):** Se reestructuró el Grid principal en `estilos.css` para que, por defecto, fluya en una única columna (`grid-template-columns: 1fr;`) con cuatro filas (`grid-template-rows: auto auto 1fr auto;`) siguiendo la secuencia vertical estricta: `"header"`, `"sidebar"`, `"contenido"`, `"footer"`.
+-   **Navegación táctil apilada (`.header__list` y `.sidebar`):** Se configuró `flex-direction: column;` en el menú de navegación superior y en el panel lateral para que los enlaces queden apilados verticalmente y sean cómodos de presionar con el pulgar en pantallas táctiles, ajustando además el borde separador de `.sidebar` hacia la parte inferior (`border-bottom`).
+-   **Expansión condicional con Media Queries (`@media (min-width: 768px)`):** Se reemplazó el enfoque anterior de reducción (`max-width`) por una regla expansiva al final de `estilos.css`. A partir de `768px`, el layout recupera las dos columnas (`250px 1fr`) y el mapa `"header header" "sidebar contenido" "footer footer"`, el menú `.header__list` vuelve a disposición horizontal (`flex-direction: row;`) y `.sidebar` restaura su borde derecho (`border-right`).
+-   **Auditoría responsiva:** Se validó la transición fluida en las DevTools del navegador (*Toggle Device Toolbar*) desde `320px` hasta `1024px`, comprobando la reorganización automática de los bloques y la ausencia total de desbordamiento horizontal.
+
+### Hallazgos: Mobile First y Media Queries
+
+1.  **¿Por qué la etiqueta `viewport` es la llave maestra del diseño responsivo?**
+    Porque sin `<meta name="viewport" content="width=device-width, initial-scale=1.0">`, los navegadores móviles asumen por defecto que están abriendo una página de escritorio y simulan una pantalla ancha (generalmente de unos 980px), encogiendo todo el sitio hasta volver el texto ilegible. Esta etiqueta le indica al celular que respete su ancho físico real en píxeles como escala base (`1.0`). Sin ella, el navegador móvil jamás activaría correctamente los estilos adaptables ni las Media Queries.
+
+2.  **¿Qué diferencia de impacto en rendimiento (CPU/Red) existe entre programar con `min-width` (Mobile First) versus `max-width` (Desktop First)?**
+    *   **Con `min-width` (Mobile First):** El CSS base contiene únicamente reglas ligeras de una sola columna (`1fr`). Cuando un celular abre la página, su navegador lee y renderiza solo ese código simple e ignora por completo el bloque `@media (min-width: 768px)`, ahorrando ciclos de CPU, memoria RAM y batería en dispositivos con hardware más limitado.
+    *   **Con `max-width` (Desktop First):** Obliga al teléfono móvil a descargar, leer y calcular primero toda la arquitectura compleja de múltiples columnas de escritorio, para luego ejecutar una segunda pasada de procesamiento que sobrescribe y deshace esas reglas, degradando el tiempo de carga y el rendimiento.
+
+3.  **¿Cómo lograron las áreas de Grid (`Grid Areas`) reorganizar zonas completas del HTML sin tener que mover etiquetas físicas en el documento?**
+    Gracias a la combinación de `grid-area` en los contenedores hijos (`.header`, `.sidebar`, `.main-content`, `.footer`) y `grid-template-areas` en `.app-layout`, se separa por completo la estructura lógica del HTML de su presentación visual en CSS. Aunque en el documento HTML el bloque `<main>` está escrito antes que `<aside>`, en móvil se logró ubicar `"sidebar"` encima de `"contenido"` con una sola columna, y a partir de `768px` redistribuirlos lado a lado (`"sidebar contenido"`) simplemente reescribiendo la plantilla de áreas en CSS sin tocar ni mover una sola línea del documento HTML.
+
 ## Comandos de Git Utilizados
 
 Para respaldar el avance técnico de ambas subactividades, se ejecutaron los siguientes comandos en la terminal:
@@ -187,4 +212,9 @@ git checkout -b feature/arquitectura-grid
 git add .
 git commit -m "refactor(layout): implementar grid areas en layout global y grid auto-fit en el catalogo"
 git push origin feature/arquitectura-grid
+# Subactividad 8 (Diseño Responsivo y Mobile First)
+git checkout -b feature/diseno-responsivo
+git add .
+git commit -m "feat(layout): implementar mobile first con media queries para escalabilidad responsiva"
+git push origin feature/diseno-responsivo
 ```
